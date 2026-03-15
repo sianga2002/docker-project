@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Management</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { border: 1px solid black; padding: 10px; text-align: left; }
+    th { background-color: #4CAF50; color: white; }
+    input { padding: 5px; margin: 5px; }
+    button { padding: 8px 15px; background-color: #008CBA; color: white; cursor: pointer; }
+    button:hover { background-color: #007399; }
+  </style>
+</head>
+<body>
+  <h1>Student Management System</h1>
+  
+  <div>
+    <input type="text" id="nameInput" placeholder="Student name">
+    <input type="text" id="gradeInput" placeholder="Grade (A/B/C)">
+    <button onclick="addStudent()">Add Student</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Grade</th>
+      </tr>
+    </thead>
+    <tbody id="studentList">
+      <!-- Students will be added here -->
+    </tbody>
+  </table>
+
+  <script>
+    // Load students when page loads
+    window.onload = function() {
+      loadStudents();
+    };
+
+    // Fetch students from backend
+    function loadStudents() {
+      fetch('http://backend:3000/api/students')
+        .then(res => res.json())
+        .then(data => {
+          const table = document.getElementById('studentList');
+          table.innerHTML = '';
+          data.forEach(student => {
+            const row = `<tr>
+              <td>${student.id}</td>
+              <td>${student.name}</td>
+              <td>${student.grade}</td>
+            </tr>`;
+            table.innerHTML += row;
+          });
+        })
+        .catch(err => console.error('Error loading students:', err));
+    }
+
+    // Add new student
+    function addStudent() {
+      const name = document.getElementById('nameInput').value;
+      const grade = document.getElementById('gradeInput').value;
+      
+      if (!name || !grade) {
+        alert('Please fill all fields');
+        return;
+      }
+
+      fetch('http://backend:3000/api/students', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, grade })
+      })
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById('nameInput').value = '';
+        document.getElementById('gradeInput').value = '';
+        loadStudents();
+      })
+      .catch(err => console.error('Error adding student:', err));
+    }
+  </script>
+</body>
+</html>
